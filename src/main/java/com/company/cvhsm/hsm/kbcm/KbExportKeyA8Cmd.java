@@ -39,7 +39,7 @@ public class KbExportKeyA8Cmd extends ExportKeyA8Cmd {
 		int keyLgth = keyBlockLength(request.getKey()) + 1; 
 		size+=zmkTmkLgth;
 		size+=keyLgth;
-
+		
 		byte[] rslt = new byte[size];
 
 		int offset = 0;

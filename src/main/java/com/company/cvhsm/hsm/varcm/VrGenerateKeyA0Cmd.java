@@ -55,8 +55,10 @@ public class VrGenerateKeyA0Cmd extends GenerateKeyA0Command{
 	}
 
 	@Override
-	protected ByteBuffer prepareBuffer() {
-		return ByteBuffer.allocate(41);
+	protected ByteBuffer prepareBuffer(boolean hasLmkId) {
+		int lgth = 41;
+		if(hasLmkId) lgth += 3;
+		return ByteBuffer.allocate(lgth);
 	}
 
 	@Override

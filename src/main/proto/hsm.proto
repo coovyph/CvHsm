@@ -57,11 +57,12 @@ message GenerateKeyRequest {
   string zmk_tmk_flag = 4;
   string zmk = 5;
   string key_scheme_zmk = 6;
-  string key_usage = 7;
-  string algorithm = 8;
-  string mode_of_use = 9;
-  string key_version_number = 10;
-  string exportability = 11;
+  optional string lmk_id = 7;
+  string key_usage = 8;
+  string algorithm = 9;
+  string mode_of_use = 10 ;
+  string key_version_number = 11;
+  string exportability = 12;
 }
 
 message GenerateKeyResponse {
@@ -76,10 +77,11 @@ message ImportKeyRequest {
   string zmk = 2;
   string key_under_zmk = 3;
   string key_scheme_lmk = 4;
-  string key_usage = 5;
-  string mode_of_use = 6;
-  string key_version_number = 7;
-  string exportability = 8;
+  optional string lmk_id = 5;
+  string key_usage = 6;
+  string mode_of_use = 7;
+  string key_version_number = 8;
+  string exportability = 9;
 }
 
 message ImportKeyResponse {
@@ -93,7 +95,8 @@ message ExportKeyRequest {
   string zmk_tmk_flag = 2;
   string zmk_tmk = 3;
   string key = 4;
-  string key_scheme_zmk_tmk = 5;
+  string key_scheme_zmk_tmk = 5;  
+  optional string lmk_id = 6;
 }
 
 message ExportKeyResponse {

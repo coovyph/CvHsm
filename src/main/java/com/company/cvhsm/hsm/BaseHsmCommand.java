@@ -3,6 +3,7 @@ package com.company.cvhsm.hsm;
 public abstract class BaseHsmCommand<Req,Resp> implements HsmCommand<Req, Resp>{
 
 	public static final int KCV_LENGTH = 6;
+	public static final char LMK_DELIMITER = '%';
 
 	protected void valueEquals(String value,String fieldName,boolean nullable,String match) {
 		if(value==null) {
@@ -16,6 +17,8 @@ public abstract class BaseHsmCommand<Req,Resp> implements HsmCommand<Req, Resp>{
 			throw new IllegalArgumentException(getCommandCode() + " " + fieldName + " value must be " + match);
 		}
 	}
+	
+	
 
 	protected void requireIntegerBetween(String value,String fieldName,int start,int end) {
 		try {
@@ -70,6 +73,18 @@ public abstract class BaseHsmCommand<Req,Resp> implements HsmCommand<Req, Resp>{
 			throw new IllegalArgumentException(
 					getCommandCode() + " " + fieldName + " must be exactly " + expectedLength + " character(s)");
 		}
+	}
+	
+	protected void validateLmkId(String lmkId) {
+		if(lmkId == null)return;
+	    if(lmkId.length() != 2 )throw new IllegalArgumentException("The LMK id value must be 2 numeric char");
+	    try{
+	    	System.out.println("LMK ID is " + lmkId);
+	    	Integer.parseInt(lmkId);
+	    }catch(NumberFormatException nfe) {
+	    	throw new IllegalArgumentException("Lmk id is not valid numerical value");
+	    }
+	    
 	}
 
 	protected int keyBlockLength(String mainHeader) {

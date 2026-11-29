@@ -14,6 +14,7 @@ public abstract class GenerateKeyA0Command extends BaseHsmCommand<GenerateKeyReq
 	private static final String COMMAND_CODE = "A0";
 	private static final String RESPONSE_CODE = "A1";
 	private static final char EXPORT_DELIMITER = ';';
+	
 	public static final int KCV_LENGTH = 6;
 	@Override
 	public String getCommandCode() {
@@ -28,7 +29,7 @@ public abstract class GenerateKeyA0Command extends BaseHsmCommand<GenerateKeyReq
 	public byte[] packRequestBody(GenerateKeyRequest request) {
 		validateRequest(request);
 
-		ByteBuffer buff = prepareBuffer();
+		ByteBuffer buff = prepareBuffer(request.hasLmkId());
 		buff.put((byte)request.getMode().charAt(0));
 		buff.put(request.getKeyType().getBytes(StandardCharsets.US_ASCII));
 		buff.put((byte)request.getKeySchemeLmk().charAt(0));
@@ -38,6 +39,10 @@ public abstract class GenerateKeyA0Command extends BaseHsmCommand<GenerateKeyReq
 			buff.put((byte)request.getZmkTmkFlag().charAt(0));
 			buff.put(request.getZmk().getBytes(StandardCharsets.US_ASCII));
 			buff.put((byte)request.getKeySchemeZmk().charAt(0));
+		}
+		if(request.hasLmkId()) {
+			buff.put((byte)LMK_DELIMITER);
+			buff.put(request.getLmkId().getBytes());
 		}
 		//need to write exportability option
 		constructAdditionalRequest(request,buff);
@@ -109,7 +114,7 @@ public abstract class GenerateKeyA0Command extends BaseHsmCommand<GenerateKeyReq
 
 	protected abstract int calculateRespKeyLength(String response);
 
-	protected abstract ByteBuffer prepareBuffer();
+	protected abstract ByteBuffer prepareBuffer(boolean hasLmkId);
 	protected abstract void constructAdditionalRequest(GenerateKeyRequest request,ByteBuffer buff);
 
 
@@ -125,6 +130,7 @@ public abstract class GenerateKeyA0Command extends BaseHsmCommand<GenerateKeyReq
 			valuesIn(request.getZmkTmkFlag(), "zmk/tmk flag",false, "0", "1");
 		}
 		validateMoreFields(request);
+		validateLmkId(request.getLmkId());
 	}
 
 	@Override

@@ -43,8 +43,12 @@ public class KbGenerateKeyA0Cmd extends GenerateKeyA0Command {
 
 	
 	@Override
-	protected ByteBuffer prepareBuffer() {
-		return ByteBuffer.allocate(136);
+	protected ByteBuffer prepareBuffer(boolean hasLmkId) {
+		int total = 136;
+		if(hasLmkId) {
+			total+=3;
+		}
+		return ByteBuffer.allocate(total);
 	}
 
 
