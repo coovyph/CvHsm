@@ -1,5 +1,7 @@
 package com.company.cvhsm.hsm;
 
+import java.nio.ByteBuffer;
+
 public abstract class BaseHsmCommand<Req,Resp> implements HsmCommand<Req, Resp>{
 
 	public static final int KCV_LENGTH = 6;
@@ -77,14 +79,24 @@ public abstract class BaseHsmCommand<Req,Resp> implements HsmCommand<Req, Resp>{
 	
 	protected void validateLmkId(String lmkId) {
 		if(lmkId == null)return;
-	    if(lmkId.length() != 2 )throw new IllegalArgumentException("The LMK id value must be 2 numeric char");
 	    try{
-	    	System.out.println("LMK ID is " + lmkId);
 	    	Integer.parseInt(lmkId);
 	    }catch(NumberFormatException nfe) {
 	    	throw new IllegalArgumentException("Lmk id is not valid numerical value");
 	    }
 	    
+	}
+	
+	protected void packLmkIdBuff(ByteBuffer buff,String lmkId) {
+		buff.put((byte)LMK_DELIMITER);
+		buff.put(lmkId.getBytes());
+	}
+	
+	protected int packLmkIdBytes(byte[] rslt,int offset,String lmkId) {
+		rslt[offset] = (byte)LMK_DELIMITER;
+		offset++;
+		System.arraycopy(lmkId.getBytes(), 0, rslt, offset, 2);
+		return offset+2;
 	}
 
 	protected int keyBlockLength(String mainHeader) {

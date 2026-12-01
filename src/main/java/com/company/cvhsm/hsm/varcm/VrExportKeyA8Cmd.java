@@ -35,7 +35,7 @@ public class VrExportKeyA8Cmd extends ExportKeyA8Cmd {
 	@Override
 	public byte[] packRequestBody(ExportKeyRequest request) {
 		validateRequest(request);
-		ByteBuffer buff = ByteBuffer.allocate(104);//assuming the max length is triple T
+		ByteBuffer buff = ByteBuffer.allocate(107);//assuming the max length is triple T
 
 		buff.put(request.getKeyType().getBytes(StandardCharsets.US_ASCII));
 		buff.put((byte)ZMK_TMK_DELIMITER);
@@ -43,6 +43,10 @@ public class VrExportKeyA8Cmd extends ExportKeyA8Cmd {
 		buff.put(request.getZmkTmk().getBytes(StandardCharsets.US_ASCII));
 		buff.put(request.getKey().getBytes(StandardCharsets.US_ASCII));
 		buff.put(request.getKeySchemeZmkTmk().getBytes(StandardCharsets.US_ASCII));
+
+		if(request.hasLmkId()) {
+			packLmkIdBuff(buff,request.getLmkId());
+		}
 
 		byte[] rslt = new byte[buff.position()];
 		buff.flip();
@@ -64,6 +68,8 @@ public class VrExportKeyA8Cmd extends ExportKeyA8Cmd {
 		requireLength(request.getKeySchemeZmkTmk(), "ZMK/TMK key scheme", 1);
 		requireNonEmpty(request.getZmkTmk(), "ZMK/TMK");
 		requireNonEmpty(request.getKey(), "key");
+		if(request.hasLmkId())
+			validateLmkId(request.getLmkId());
 	}
 
 

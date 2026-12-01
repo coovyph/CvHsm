@@ -14,7 +14,7 @@ public abstract class GenerateKeyA0Command extends BaseHsmCommand<GenerateKeyReq
 	private static final String COMMAND_CODE = "A0";
 	private static final String RESPONSE_CODE = "A1";
 	private static final char EXPORT_DELIMITER = ';';
-	
+
 	public static final int KCV_LENGTH = 6;
 	@Override
 	public String getCommandCode() {
@@ -41,8 +41,7 @@ public abstract class GenerateKeyA0Command extends BaseHsmCommand<GenerateKeyReq
 			buff.put((byte)request.getKeySchemeZmk().charAt(0));
 		}
 		if(request.hasLmkId()) {
-			buff.put((byte)LMK_DELIMITER);
-			buff.put(request.getLmkId().getBytes());
+			packLmkIdBuff(buff, request.getLmkId());
 		}
 		//need to write exportability option
 		constructAdditionalRequest(request,buff);
@@ -130,7 +129,8 @@ public abstract class GenerateKeyA0Command extends BaseHsmCommand<GenerateKeyReq
 			valuesIn(request.getZmkTmkFlag(), "zmk/tmk flag",false, "0", "1");
 		}
 		validateMoreFields(request);
-		validateLmkId(request.getLmkId());
+		if(request.hasLmkId())
+			validateLmkId(request.getLmkId());
 	}
 
 	@Override

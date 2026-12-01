@@ -23,8 +23,13 @@ public abstract class ImportKeyA6Cmd extends BaseHsmCommand<ImportKeyRequest, Im
 	@Override
 	public byte[] packRequestBody(ImportKeyRequest request) {
 		validateRequest(request);
+		
+		int lgth = totalPackBytes(request);
 
-		byte[] rslt = new byte[totalPackBytes(request)];
+		// +3 for lmk id if exists
+		if(request.hasLmkId())lgth+=3;
+
+		byte[] rslt = new byte[lgth];
 
 		int offset = 0;
 		System.arraycopy(request.getKeyType().getBytes(), 0, rslt, offset, 3);
@@ -40,6 +45,9 @@ public abstract class ImportKeyA6Cmd extends BaseHsmCommand<ImportKeyRequest, Im
 
 		rslt[offset] = (byte)request.getKeySchemeLmk().charAt(0);
 		offset++;
+		if(request.hasLmkId()) {
+			offset = packLmkIdBytes(rslt,offset,request.getLmkId());
+		}
 
 		packAdditionalBytes(request,rslt,offset);		
 
@@ -56,33 +64,35 @@ public abstract class ImportKeyA6Cmd extends BaseHsmCommand<ImportKeyRequest, Im
 		requireLength(request.getKeySchemeLmk(), "LMK key scheme", 1);
 		requireNonEmpty(request.getZmk(), "ZMK");
 		requireNonEmpty(request.getKeyUnderZmk(), "key under ZMK");
+		if(request.hasLmkId())
+			validateLmkId(request.getLmkId());
 	}
 
 	@Override
 	public ImportKeyResponse unpackResponseBody(String errorCode, Object cache, byte[] body) {
 		if (body.length == 0) {
-            return ImportKeyResponse.newBuilder()
-                    .setErrorCode(errorCode)
-                    .build();
-        }
+			return ImportKeyResponse.newBuilder()
+					.setErrorCode(errorCode)
+					.build();
+		}
 
-        String response = new String(body, StandardCharsets.US_ASCII);
-        if (response.length() < KCV_LENGTH) {
-            throw new IllegalArgumentException(
-                    "A7 response body is too short: expected at least KCV, got " + response.length() + " chars");
-        }
+		String response = new String(body, StandardCharsets.US_ASCII);
+		if (response.length() < KCV_LENGTH) {
+			throw new IllegalArgumentException(
+					"A7 response body is too short: expected at least KCV, got " + response.length() + " chars");
+		}
 
-        int keyUnderLmkEnd = response.length() - KCV_LENGTH;
-        String keyUnderLmk = response.substring(0, keyUnderLmkEnd);
-        String keyCheckValue = response.substring(keyUnderLmkEnd);
+		int keyUnderLmkEnd = response.length() - KCV_LENGTH;
+		String keyUnderLmk = response.substring(0, keyUnderLmkEnd);
+		String keyCheckValue = response.substring(keyUnderLmkEnd);
 
-        return ImportKeyResponse.newBuilder()
-                .setErrorCode(errorCode)
-                .setKeyUnderLmk(keyUnderLmk)
-                .setKeyCheckValue(keyCheckValue)
-                .build();
+		return ImportKeyResponse.newBuilder()
+				.setErrorCode(errorCode)
+				.setKeyUnderLmk(keyUnderLmk)
+				.setKeyCheckValue(keyCheckValue)
+				.build();
 	}
-	
+
 	@Override
 	public Object createCache(ImportKeyRequest request) {
 		return null;

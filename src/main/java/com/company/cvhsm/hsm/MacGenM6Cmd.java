@@ -41,7 +41,8 @@ public  class MacGenM6Cmd extends BaseHsmCommand<MacGenRequest, MacGenResponse>{
 	@Override
 	public byte[] packRequestBody(MacGenRequest request) {
 		int msgLgth = request.getMessage().length();
-		int lgth = 12 + request.getKey().length() + msgLgth;
+		
+		int lgth = 15 + request.getKey().length() + msgLgth;
 		ByteBuffer buff = ByteBuffer.allocate(lgth);
 		buff.put((byte)(request.getModeFlag() + 48));
 		buff.put((byte)(request.getInputFormat() + 48));
@@ -57,6 +58,10 @@ public  class MacGenM6Cmd extends BaseHsmCommand<MacGenRequest, MacGenResponse>{
 		
 		buff.put(lgthId.getBytes());
 		buff.put(request.getMessage().getBytes());
+		
+		if(request.hasLmkId()) {
+			packLmkIdBuff(buff, request.getLmkId());
+		}
 		
 		byte[] rslt = new byte[buff.position()];
 		

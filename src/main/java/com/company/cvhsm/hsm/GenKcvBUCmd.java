@@ -42,6 +42,7 @@ public  class GenKcvBUCmd extends BaseHsmCommand<GenKcvRequest, GenKcvResponse>{
 		//11 constant bytes length for key type informations
 		int rkeyLgth = request.getKey().length();
 		int lgth = rkeyLgth + 11; 
+		if(request.hasLmkId())lgth+=3;
 		byte[] rqstBytes = new byte[lgth];
 		int offset = 0;
 		rqstBytes[offset] = 'F';
@@ -67,7 +68,9 @@ public  class GenKcvBUCmd extends BaseHsmCommand<GenKcvRequest, GenKcvResponse>{
 		rqstBytes[offset] = '0';
 		offset++;
 		rqstBytes[offset] = '1'; //6 digits KCV
-
+		if(request.hasLmkId()) {
+			packLmkIdBytes(rqstBytes, offset+1, request.getLmkId());
+		}
 		return rqstBytes;
 	}
 

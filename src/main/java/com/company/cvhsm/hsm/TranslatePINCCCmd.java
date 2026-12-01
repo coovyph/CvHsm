@@ -25,6 +25,7 @@ public class TranslatePINCCCmd extends TranslatePINCACmd{
 	}
 
 
+	@Override
 	public byte[] packRequestBody(TranslatePinRequest request) {
 		TranslatePinRequest fReq = request.toBuilder().setMinimumPinLength("12").build();
 		return super.packRequestBody(fReq);

@@ -36,7 +36,7 @@ public class TranslatePINCACmd extends BaseHsmCommand<TranslatePinRequest, Trans
 	@Override
 	public byte[] packRequestBody(TranslatePinRequest request) {
 		validateRequest(request);
-		int totalLgth = 6; // pin length (2 char) + source pin format(2 char) + dest pin format(2 char)
+		int totalLgth = 9; // pin length (2 char) + source pin format(2 char) + dest pin format(2 char) + opt lmk id
 		if(this.variant) {
 			char keyScheme = request.getSourceTpk().charAt(0);
 			totalLgth += keyHexLength(keyScheme); 
@@ -80,6 +80,9 @@ public class TranslatePINCACmd extends BaseHsmCommand<TranslatePinRequest, Trans
 		buff.put(request.getSourcePinBlockFormat().getBytes());
 		buff.put(request.getDestinationPinBlockFormat().getBytes());
 		buff.put(request.getPanToken().getBytes());
+		if(request.hasLmkId()) {
+			packLmkIdBuff(buff, request.getLmkId());
+		}
 
 		byte[] rslt = new byte[buff.position()];
 		buff.flip();

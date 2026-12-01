@@ -26,6 +26,7 @@ message MacGenRequest{
   string key_type = 6;
   string key = 7;
   string message = 8;
+  optional string lmk_id = 9;
 }
 
 message MacGenResponse{
@@ -36,7 +37,8 @@ message MacGenResponse{
 message GenKcvRequest{
   string key_lgth = 1;
   string key_type = 2;
-  string key = 3;
+  string key = 3;  
+  optional string lmk_id = 4;
 }
 
 message GenKcvResponse{
@@ -113,6 +115,7 @@ message TranslatePinRequest {
   string source_pin_block_format = 5;
   string destination_pin_block_format = 6;
   string pan_token = 7;
+  optional string lmk_id = 8;
 }
 
 message TranslatePinResponse {

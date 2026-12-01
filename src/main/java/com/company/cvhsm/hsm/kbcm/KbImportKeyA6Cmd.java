@@ -19,7 +19,6 @@ public class KbImportKeyA6Cmd extends ImportKeyA6Cmd{
 		byte[] tmp = request.getKeyUsage().getBytes();
 		System.arraycopy(tmp, 0, rslt, offset, tmp.length);
 		offset+=tmp.length;
-		System.out.println("Mode of use : " + request.getModeOfUse());
 
 		rslt[offset] = (byte)request.getModeOfUse().charAt(0);
 		offset++;
@@ -52,6 +51,7 @@ public class KbImportKeyA6Cmd extends ImportKeyA6Cmd{
 
 		// key block options 9 char
 		lgth+=9;
+		
 
 		return lgth;
 	}

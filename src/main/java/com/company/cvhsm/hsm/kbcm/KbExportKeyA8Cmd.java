@@ -34,12 +34,16 @@ public class KbExportKeyA8Cmd extends ExportKeyA8Cmd {
 	@Override
 	public byte[] packRequestBody(ExportKeyRequest request) {
 		validateRequest(request);
-		int size = 4; //key type + lmk key scheme + key scheme tmk;
+		int size = 4; //key type + lmk key scheme + key scheme tmk
 		int zmkTmkLgth = keyBlockLength(request.getZmkTmk()) + 1; //plus 1 char keyscheme S
 		int keyLgth = keyBlockLength(request.getKey()) + 1; 
 		size+=zmkTmkLgth;
 		size+=keyLgth;
-		
+
+		if(request.hasLmkId()) {
+			size+=3;
+		}
+
 		byte[] rslt = new byte[size];
 
 		int offset = 0;
@@ -53,7 +57,9 @@ public class KbExportKeyA8Cmd extends ExportKeyA8Cmd {
 		offset+=keyLgth;
 
 		rslt[offset] = (byte)request.getKeySchemeZmkTmk().charAt(0);
-
+		if(request.hasLmkId()) {
+			offset = packLmkIdBytes(rslt,offset,request.getLmkId());
+		}
 		return rslt;
 
 	}
@@ -63,6 +69,8 @@ public class KbExportKeyA8Cmd extends ExportKeyA8Cmd {
 		requireLength(request.getKeySchemeZmkTmk(), "ZMK/TMK key scheme", 1);
 		requireNonEmpty(request.getZmkTmk(), "ZMK/TMK");
 		requireNonEmpty(request.getKey(), "key");
+		if(request.hasLmkId())
+			validateLmkId(request.getLmkId());
 	}
 
 
